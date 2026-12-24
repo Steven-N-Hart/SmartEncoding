@@ -1,0 +1,803 @@
+# Configuration of the pipeline: every constant. Code reads constants only from this file
+# (src/aim1/config.py). ${D} and ${W} come from configs/env.sh; source it before each command.
+
+paths:
+  data_root: "${D}"
+  work_root: "${W}"
+  # Every output is below $D, in a version directory.
+  outputs:
+    manifests: "${W}/manifests/v1"
+    labels: "${W}/labels/v1"
+    splits: "${W}/splits/v1"
+    # A tile is kept when at least 10 % of it is tissue; the tissue masks come from pen-mark removal only
+    # (Supplementary Methods, "Tissue masks and the focus check").
+    trident: "${W}/trident/v3"
+    qc: "${W}/qc/v3"
+    care: "${W}/care/v1"      # CARE region weights (A7)
+    chief: "${W}/chief/v1"    # CHIEF attention (A5)
+    gridmaps: "${W}/gridmaps/v1"   # the parent tile of each tile on G256l and G256h
+    annotations: "${W}/annotations/v1"   # annotation tile labels and the floor check
+    detector: "${W}/detector/v1"         # tumor detector fits, scores and validation
+    packed: "${W}/packed/v1"       # packed copies of the caches
+    timing: "${W}/timing/v1"       # timing set and sweep subset
+    a3_k: "${W}/a3_k/v2"           # the analysis behind k for A3
+    slide_views: "${W}/slide_views/v1"   # links named by slide_id to files named by file stem (HEROHE)
+    bags: "${W}/bags/v1"           # the bag index store: the test bags of each arm
+    bag_sides: "${W}/bag_sides/v1" # the side data of the arms for every bag: training draws
+    predictions: "${W}/predictions/v2"   # the prediction store: one file for each run
+    runs: "${W}/runs/v2"           # run records, A0 models and attention
+    analysis: "${W}/analysis/v1"   # tables and figures from the prediction store
+    a0: "${W}/a0/v1"               # the A0 tables: aggregator choice, e*_t, seed SD
+    retrieval: "${W}/retrieval/v1"   # the raw top-1 results of the retrieval tasks
+    final_models: "${W}/final/v1"    # the final models for the external cohorts, their records and the final-fit tumor scores of TCGA-BRCA
+  # Directories of this repository: the fixed inputs of the paper (fold maps, timing set) and the
+  # table rows that figures/tab_*.py write (not tracked).
+  repo:
+    inputs: inputs
+    generated: generated
+
+# Where each cohort is on disk.
+cohorts:
+  tcga_brca:
+    slide_dir: "${D}/tcga_brca/slides"
+    download_manifest: "${D}/tcga_brca/slides/manifest.tsv"
+    # The label sources. Supplementary Table 12 gives the rules.
+    label_files:
+      thennavan_s1: "${D}/labels/E64_Thennavan_2021_DS1.xlsx"          # T1, T4, T5
+      biotab_patient: "${D}/labels/nationwidechildrens.org_clinical_patient_brca.txt"  # T1 sensitivity, T2, T3, T4 sensitivity, T11
+      mc3_maf: "${D}/labels/mc3.v0.2.8.PUBLIC.maf.gz"                  # T6 to T8
+      hrd: "${D}/labels/TCGA.HRD_withSampleID.txt"                     # T9
+      leukocyte: "${D}/labels/TCGA_all_leuk_estimate.masked.20170107.tsv"  # T10
+  camelyon16:
+    slide_dir: "${D}/camelyon/CAMELYON16/images"
+    labels: "${D}/camelyon/CAMELYON16/evaluation/reference.csv"
+    annotation_dir: "${D}/camelyon/CAMELYON16/annotations"   # ASAP XML lesion outlines
+    checksums: "${D}/camelyon/CAMELYON16/checksums.md5"
+  camelyon17:
+    slide_dir: "${D}/camelyon/CAMELYON17/images"
+    labels: "${D}/camelyon/CAMELYON17/stages.csv"
+    checksums: "${D}/camelyon/CAMELYON17/checksums.md5"
+  cptac_brca:
+    slide_dir: "${D}/cptac_brca_svs/PKG - CPTAC-BRCA_v1/BRCA"
+    checksums: "${D}/cptac_brca_svs/PKG - CPTAC-BRCA_v1/CPTAC-BRCA_v1.sums"
+    # cBioPortal brca_cptac_2020 (122 patients; 120 have slides).
+    label_files:
+      patient: "${D}/labels/cbioportal_brca_cptac_2020/clinical_patient.tsv"      # T2, T3, T4
+      sample: "${D}/labels/cbioportal_brca_cptac_2020/clinical_sample.tsv"        # T5
+      mutations: "${D}/labels/cbioportal_brca_cptac_2020/mutations.tsv"           # T6 to T8
+      sequenced: "${D}/labels/cbioportal_brca_cptac_2020/sequenced_samples.txt"   # the exome set
+  herohe:
+    # The Training and Test folders reuse slide numbers, so each has its own
+    # Trident job directory ($W/trident/v3/herohe/<folder>/).
+    release_dirs:
+      - "${D}/herohe/Training"
+      - "${D}/herohe/Test"
+    # T4. The keys are the folder names of release_dirs.
+    label_files:
+      Training: "${D}/herohe/Training (ground truth).xlsx"
+      Test: "${D}/herohe/Test (ground truth).xlsx"
+    # A file that is missing from the HEROHE download. The slide stays in the
+    # manifest with a note; OpenSlide opens it and reads every level. Paths are relative to ${D}/herohe.
+    accepted_missing_files:
+      - "Training/5/Data0019.dat"
+  bcnb:
+    slide_dir: "${D}/bcnb/WSIs"
+    label_files:
+      clinical: "${D}/bcnb/patient-clinical-data.xlsx"   # T1, T2, T3, T4, T11
+  tiger:
+    wsirois_dir: "${D}/tiger/wsirois/wsi-level-annotations/images"
+    wsibulk_dir: "${D}/tiger/wsibulk/images"
+    # ASAP XML outlines, in level-0 pixels: tissue classes in ROIs, and the tumor bulk.
+    wsirois_xml_dir: "${D}/tiger/wsirois/wsi-level-annotations/annotations-tissue-cells-xmls"
+    wsibulk_xml_dir: "${D}/tiger/wsibulk/annotations-tumor-bulk/xmls"
+  bcss:
+    mask_dir: "${D}/bcss/masks"
+
+# Pixel sizes for slides whose files have none. src/aim1/tiling/run_trident.py gives them to
+# Trident in the mpp column of the slide list. A pixel size in the file is never replaced.
+pixel_size_overrides:
+  - cohort: tcga_brca
+    # Re-encoded (Aperio Image Library v12.1.3, JPEG 2000) without scanner metadata.
+    # Nuclear size against slides of known pixel size (pixel_size_estimation) and
+    # lymphocyte size against a 0.49 um/px reference show a 20x scan.
+    slides:
+      - TCGA-OL-A5RU-01Z-00-DX1.A48CAF2D-9310-4611-B27D-400F3A324607
+      - TCGA-OL-A5RV-01Z-00-DX1.920AC243-1DAC-4854-BEB6-1CBCC950F26B
+      - TCGA-OL-A5RW-01Z-00-DX1.E16DE8EE-31AF-4EAF-A85F-DB3E3E2C3BFF
+      - TCGA-OL-A5RX-01Z-00-DX1.15A0D4F4-2744-4D44-8883-27FF83D9C824
+      - TCGA-OL-A5RY-01Z-00-DX1.AE4E9D74-FC1C-4C1E-AE6D-5DF38899BBA6
+      - TCGA-OL-A5RZ-01Z-00-DX1.6394C05E-1C34-4F4B-8859-F5E961E7EFF9
+      - TCGA-OL-A5S0-01Z-00-DX1.49A7AC9D-C186-406C-BA67-2D73DE82E13B
+    mpp: 0.5
+  - cohort: bcnb
+    # The release gives no pixel size. This is the 20x
+    # pixel size of the Ventana iScan Coreo, the scanner that the BCNB paper names; the
+    # nuclear-size estimate (pixel_size_estimation) also shows a 20x scan.
+    slides: all
+    mpp: 0.465
+
+# The image-based check of the values above (src/aim1/qc/estimate_mpp.py, Supplementary Methods,
+# "Pixel sizes estimated from the images"). It writes pixel_size_estimates.tsv to paths.outputs.qc.
+pixel_size_estimation:
+  seed: 20261019
+  crop_px: 512
+  crops_per_slide: 10
+  sigmas: {min: 0.8, max: 24, n: 30}   # LoG scales in pixels, geometric steps
+  response_percentile: 99
+  tissue_threshold: 30                 # max - min of RGB, as in the tissue check
+  min_tissue_fraction: 0.5
+  calibration_other_sites: 12          # plus every OL slide with a pixel size
+  bcnb_slides: 10
+
+# Whole-slide focus check (Supplementary Methods, "Tissue masks and the focus check"): src/aim1/qc/focus.py.
+# Crops from full resolution, shrunk by block averaging to about target_mpp µm per pixel.
+focus_check:
+  seed: 20261019
+  target_mpp: 0.5
+  crop_px: 512                 # after shrinking
+  crops: 40                    # tissue crops for each slide
+  score_percentile: 90         # of the crop values; fat is smooth even when sharp, so not the median
+  max_draws_per_crop: 25       # points drawn inside the mask for each crop wanted
+  tissue_threshold: 10         # max - min of RGB; glass is below 5 on the pilot slides
+  min_tissue_fraction: 0.5
+  # Pilot: the out-of-focus slide 11, BCNB 97 to 159, all other slides 307 or more.
+  threshold: 30                # a slide below it is excluded
+  review_below: 60             # each slide below this score is examined by eye
+
+# Stitching seams in the BCNB JPEG files (Supplementary Methods): src/aim1/qc/seams.py.
+# On some slides the scanner joins its camera fields with a small shift, so the image
+# has a step at each field edge. The fields are about 950.5 x 1289.5 pixels.
+scan_seams:
+  tissue_below_background: 12  # grey levels below the median grey of the slide (mostly glass)
+  black_below: 20              # padding: two BCNB slides are scanned regions on a black canvas
+  min_tissue_pairs: 200        # tissue pixel pairs that a column or row boundary needs
+  jpeg_block: 8                # compare each boundary with boundaries at the same place in the JPEG blocks
+  neighbours: 6                # boundaries on each side for that comparison
+  tolerance_px: 1              # a seam can be this far from a line of the field grid
+  min_lines: 3                 # field lines with tissue that an axis needs
+  period_x: [945, 957]         # search range of the field width (px)
+  period_y: [1283, 1296]       # search range of the field height (px)
+  period_step: 0.25
+  # Seam contrast on either axis at or above it: the slide has seams. Weak seams on the
+  # same grid are common below it; from 2.0, most grids start at the image corner.
+  threshold: 2.0
+
+# Pilot set of 50 slides.
+pilot_set:
+  seed: 20261019
+  tcga_brca:
+    slides: 20
+    min_sites: 5
+  camelyon16:
+    tumor: 4        # at least 1 micrometastasis
+    normal: 4
+  camelyon17:
+    slides: 7       # at least 1 from each center
+  cptac_brca:
+    slides: 5
+  herohe:
+    slides: 5       # only slides whose data folder is complete
+  bcnb:
+    slides: 5
+
+# TIGER slides for the outline check: Radboudumc or Jules Bordet only, with at
+# least one slide of each center in each subset. They are tiled on grid G256l only.
+tiger_pilot:
+  seed: 20261019
+  sites: [RUMC, JB]
+  wsibulk: 2
+  wsirois: 3
+
+# Tile statistics: src/aim1/tiling/tile_stats.py. The expected ratio
+# of N between two grids is the ratio of their tile areas (from patch_size and mag).
+tile_stats:
+  ratio_pairs: [[G112, G128], [G128, G256h], [G256h, G256l]]
+  ratio_tolerance: 0.15        # a slide more than 15 % from the expected ratio is examined
+  # Masked area: the HEST tissue of the src/aim1/tiling/run_trident.py
+  # --before-artifacts mask (run on every slide) that is not in the final mask.
+  masked_area: before_artifacts_mask
+
+# Grid maps: src/aim1/tiling/grid_map.py. For each tile of a grid, the tile of
+# the parent grid that contains its center, or -1 when the parent grid has no tile there.
+grid_maps:
+  parents:
+    G256l: [G112, G128, G256h]   # the detector tile scores (A4)
+    G256h: [G112, G128, G256l]   # the CARE region weights (A7)
+
+# Fraction and count budgets (Methods, "Budgets and training regimes"). A count above N is capped at N.
+budgets:
+  fractions: [0.01, 0.02, 0.05, 0.10, 0.20, 0.50]
+  counts: [16, 32, 64, 128, 256, 512, 1024]
+
+# Selection arms (Methods, "Selection arms"): src/aim1/select/. Each rule is given in words below.
+selection:
+  # A2: a square grid with one cell side for the whole bag, so that about b cells hold
+  # tissue; each slide of the bag gets its own grid with that side. One random tile from
+  # each cell. Fewer than b cells: add uniform random tiles. More than b: b cells at random.
+  a2: {cell_side: one_for_the_bag, cells: about_b, short: add_uniform, over: random_cells}
+  # A3: k = min(b, k_max) clusters for a budget of b tiles. k-means once for each bag and
+  # k, on the G256l CTransPath-CHIEF embeddings of all its slides (scikit-learn KMeans;
+  # seed key a3_kmeans|cohort|bag|G256l|A3). Draws in proportion to cluster
+  # size, largest remainder, ties at random (key a3_allocation, with the grid and the
+  # budget). A bag with fewer G256l tiles than k has one cluster per tile.
+  a3:
+    k_max: 64
+    kmeans: {n_init: 1, max_iter: 300, tol: 1.0e-4}   # scikit-learn KMeans, Lloyd's algorithm, k-means++ start
+    # src/aim1/select/a3_k.py compares the rule with one fixed k for every budget
+    # (TCGA-BRCA patient bags; no labels): the error of the bag mean against A1.
+    k_candidates: [4, 8, 16, 32, 64]
+  # A4: fewer flagged tiles than b: all flagged tiles, then uniform random unflagged tiles.
+  a4_short: flagged_then_uniform
+  # An encoder tile without a parent tile gets the lowest score (A4: never flagged;
+  # A5, A7: ranked last, ties at random). For A3 it takes the cluster of the nearest
+  # G256l tile of its slide (tile centers).
+  no_parent: {score: lowest, a3_cluster: nearest_parent_tile}
+  # A6 ranks tiles by the attention of the A0 gated ABMIL model, also when mean pooling is the A0 choice.
+  a6_score: gated_abmil_attention
+
+# Annotation tile labels (src/aim1/annotations/) and the floor check.
+annotations:
+  camelyon:
+    camelyon17_annotation_dir: "${D}/camelyon/CAMELYON17/annotations"
+    lesion_group: Tumor
+    # Normal tissue inside a tumor outline. The first CAMELYON16 release called it "_2".
+    exclusion_group: Exclusion
+    # The CAMELYON16 README lists the tumor slides without exhaustive contours.
+    readme: "${D}/camelyon/CAMELYON16/README.md"
+    # Lesion parts (connected polygons) at most this far apart, edge to edge, are one lesion
+    # (single linkage; main text, section on lesion size). d is the largest Feret diameter over the lesions.
+    merge_gap_um: 100
+    # Supplementary Table 7: the largest lesion dimension d (mm) splits the strata ITC (d <= 0.2),
+    # 0.2-0.5, 0.5-1, 1-2 and macrometastasis (d > 2). Each upper bound is in its stratum.
+    size_strata_mm: [0.2, 0.5, 1.0, 2.0]
+    # The check behind merge_gap_um (aim1.annotations.lesion_gaps): merge the parts that are at
+    # most t apart and measure d again, for each t.
+    gap_check:
+      max_gap_um: 3000                                # the largest merge gap that is tried
+      report_um: [0, 25, 50, 100, 200, 500, 1000]     # d(t) is written for each of these t
+  floor_check:
+    draws: 1000        # uniform random samples for each slide, grid and budget
+    alpha: 0.05        # one-sided; Bonferroni over the slide and budget pairs of each grid
+  # BCSS, TIGER and BCNB tile labels for the detector (the classes are in design_choices.detector_classes).
+  # All are on grid G256l. A BCSS or TIGER tile has a label only when the whole tile is
+  # inside an ROI; its class is the mask value at the tile center (level 0 of the mask).
+  detector:
+    grid: G256l
+    # The TCGA-BRCA (or annotation-only) slide of each BCSS and TIGER TCGA annotation.
+    matches: "${W}/qc/v3/annotation_matching/v1/annotation_matches.tsv"
+    # BCSS: the mask covers the box [xmin, xmax) x [ymin, ymax) of roiBounds_BaseMagnification.csv
+    # in level-0 pixels of the TCGA .svs (checked by registration). The "MPP-0.2500"
+    # in the file names does not hold: a mask pixel is about 0.30 µm.
+    bcss_bounds: "${D}/bcss/meta/roiBounds_BaseMagnification.csv"
+    bcss_codes: "${D}/bcss/meta/gtruth_codes.tsv"
+    # The annotation-only slide is the TIGER .tif, the .svs downsampled by this factor
+    # (registration of the BCSS RGB).
+    bcss_frame_downsample: {TCGA-A2-A0D2-DX1: 2}
+    # TIGER WSIROIS: class masks beside the XML ROIs (annotations-tissue-cells-masks); 0 is no label.
+    # Read level 0 only: the lower levels of the masks average the labels.
+    tiger_mask_dir: "${D}/tiger/wsirois/wsi-level-annotations/annotations-tissue-cells-masks"
+    tiger_mask_codes: {1: invasive tumor, 2: tumor-associated stroma, 3: in-situ tumor, 4: healthy glands,
+                       5: necrosis not in-situ, 6: inflamed stroma, 7: rest}
+    # A TIGER TCGA slide is tiled on the TCGA .svs, which is the TIGER .tif times a whole factor
+    # (round(svs width / tif width): 1, 2 or 4; checked by registration).
+    tiger_roi_group: roi
+    tiger_bulk_group: tumor-bulk
+    bcnb_outline_dir: "${D}/bcnb/WSIs"          # <slide>.json, "positive" polygons in JPEG pixels
+    bcnb_split_dir: "${D}/bcnb/dataset-splitting"   # train_id.txt, val_id.txt, test_id.txt
+
+# The tumor detector (src/aim1/detector/; Supplementary Methods, "Tumor detector (arm A4)").
+# The classes, the sensitivity of the threshold and the BCNB splits are in design_choices.
+detector:
+  max_non_tumor_per_slide: 300   # seeded; every tumor tile is kept
+  C_grid: [1.0e-4, 1.0e-3, 1.0e-2, 1.0e-1, 1.0, 10.0, 100.0]
+  cv_folds: 5                    # grouped by slide; C minimizes the class-weighted log loss
+  bootstrap: 2000                # slide-level bootstrap of the false-positive rate
+  focal_share: 0.05              # a task is focal below this median compartment share (Methods)
+
+# CAMELYON16 tumor slides for the lesion check: the pilot's tumor slides,
+# then seeded tumor slides with an outline file.
+lesion_pilot:
+  seed: 20261019
+  slides: 5
+
+# Annotation outlines on a tile grid: src/aim1/tiling/qc_overlay.py.
+qc_overlay:
+  cohorts:
+    tiger: {slides: tiger_pilot.tsv, grid: G256l}
+    camelyon16: {slides: camelyon16_lesion_pilot.tsv, grid: G112}   # the finest grid, for small lesions
+  skip_groups: ["lymphocytes and plasma cells"]   # cell boxes, too small to see
+  zoom_skip_groups: [roi]                          # zoom on a tissue outline, not an ROI box
+  thumbnail_px: 1400
+  zoom_tiles: 12                                   # zoom window side, in tiles
+  zoom_px: 1200
+
+# CHIEF weights, read from this path.
+# CTransPath-CHIEF, the CHIEF attention (A5) and EAGLE all use these files.
+# The files are checked against the sha256 hashes below.
+chief:
+  weight_dir: "${D}/weights/CHIEF"
+  sha256:
+    CHIEF_CTransPath.pth: 1646f23001214f74cf432ef0e80b808ee6605143802ae6ed53a87564ddc4924a
+    CHIEF_finetune.pth: 975affcd6baf35fa98d9a960b484af05d4b07411c13eea486d4a889e856466e4
+    CHIEF_pretraining.pth: 6a46d200b32a65e5ce4774611b889b5f1bbf7a39f9111321a2a1b5dbdb9996b8
+    Text_emdding.pth: d4eec6181a81035d4d251f19c1423f93569f2537ba2d3282c78a2daa6bc31d5e
+
+# Trident (Methods, "Slide processing").
+# Settings: release v0.3.2; the HEST segmenter;
+# pen marks removed only; Trident defaults for every other option, as written below.
+trident:
+  url: https://github.com/mahmoodlab/TRIDENT
+  release: v0.3.2
+  commit: f3eb7f301ce34f875306b545e6cfefc5d3335a5c
+  repo_dir: "${D}/repos/TRIDENT"
+  # Trident reads local weight paths from these JSON files in its source tree.
+  # src/aim1/tiling/run_trident.py writes them, so the weights load from the local cache.
+  local_ckpts:
+    seg:
+      hest: "${D}/cache/huggingface/hub/models--MahmoodLab--hest-tissue-seg/snapshots/4d24a57afbc450cac404d5e0b409adb480b1b7e0/deeplabv3_seg_v4.ckpt"
+      grandqc: "${D}/cache/huggingface/hub/models--MahmoodLab--hest-tissue-seg/snapshots/4d24a57afbc450cac404d5e0b409adb480b1b7e0/Tissue_Detection_MPP10.pth"
+      grandqc_artifact: "${D}/cache/huggingface/hub/models--MahmoodLab--hest-tissue-seg/snapshots/4d24a57afbc450cac404d5e0b409adb480b1b7e0/GrandQC_MPP1_state_dict.pth"
+    patch:
+      ctranspath: "${D}/weights/CHIEF/CHIEF_CTransPath.pth"
+  # HEST segmenter, GrandQC pen-mark removal, Trident defaults for the rest,
+  # except min_tissue_proportion.
+  # --remove_artifacts is off: on the pilot slides it removed in-focus tissue, including tumor.
+  # A slide that is out of focus as a whole is excluded by the focus check (src/aim1/qc/focus.py).
+  segmentation:
+    segmenter: hest
+    seg_conf_thresh: 0.5
+    remove_holes: false
+    remove_artifacts: false
+    remove_penmarks: true
+    seg_batch_size: 64
+  patching:
+    overlap: 0
+    # Keep a tile when at least 10 % of its area is inside the tissue contour.
+    # Trident measures it on the contour simplified with a tolerance of patch_size / 4
+    # level-0 pixels (WSIPatcher._compute_masked at the pinned commit).
+    min_tissue_proportion: 0.1
+  gpus: [0, 1]
+  # Continue after a slide fails; src/aim1/tiling/run_trident.py lists each slide without output.
+  skip_errors: true
+  # The four grids (Supplementary Table 2).
+  grids:
+    G112:
+      mag: 20
+      patch_size: 224
+      encoders: [virchow2]
+    G128:
+      mag: 20
+      patch_size: 256
+      encoders: [uni_v2, gigapath, gigapath-flash]
+    G256h:
+      mag: 20
+      patch_size: 512
+      encoders: [conch_v15]
+    G256l:
+      mag: 10
+      patch_size: 256
+      encoders: [ctranspath]
+  # Every option of run_batch_of_slides.py and its default at the pinned commit.
+  cli_defaults:
+    gpu: 0
+    gpus: null
+    task: seg
+    skip_errors: false
+    clear_dead_locks: false
+    dead_lock_max_age_hours: 24.0
+    max_workers: null
+    batch_size: 64
+    wsi_cache: null
+    cache_batch_size: 32
+    wsi_ext: null
+    custom_mpp_keys: null
+    custom_list_of_wsis: null
+    reader_type: null
+    search_nested: false
+    segmenter: hest
+    seg_conf_thresh: 0.5
+    remove_holes: false
+    remove_artifacts: false
+    remove_penmarks: false
+    seg_batch_size: null
+    mag: 20.0
+    patch_size: 512
+    overlap: 0
+    min_tissue_proportion: 0.0
+    coords_dir: null
+    dump_patches: false
+    dump_patches_max: 0
+    dump_patches_format: png
+    dump_patches_jpeg_quality: 90
+    patch_encoder: conch_v15
+    patch_encoder_ckpt_path: null
+    patch_encoder_img_size: null
+    slide_encoder: null
+    feat_batch_size: null
+
+# Cache audit: src/aim1/features/cache_audit.py.
+# The embedding size of each encoder at the pinned Trident commit, from its code in
+# trident/patch_encoder_models: Virchow2 joins the class token and the mean patch token.
+cache_audit:
+  embedding_dim: {virchow2: 2560, uni_v2: 1536, gigapath: 1536, gigapath-flash: 384, conch_v15: 768, ctranspath: 768}
+
+# Encoder record: src/aim1/features/encoder_record.py. The Hugging Face repository of
+# each encoder in the local cache. CTransPath-CHIEF loads its file in trident.local_ckpts.patch.
+encoder_weights:
+  virchow2: paige-ai/Virchow2
+  uni_v2: MahmoodLab/UNI2-h
+  gigapath: prov-gigapath/prov-gigapath
+  gigapath-flash: prov-gigapath/prov-gigapath-flash
+  conch_v15: MahmoodLab/conchv1_5
+
+# Cache check: src/aim1/features/cache_check.py. Tiles drawn on each pilot
+# slide; they are encoded at batch size 1 and at the batch size of the cache.
+cache_check:
+  tiles: 128
+  # Every re-encoded tile needs a cosine similarity of
+  # at least this value with its cached embedding, for every encoder, at any batch size.
+  min_cosine: 0.99
+
+# Batch 4a of feature extraction (src/aim1/features/run_batch4a.sh): pairs of cohort and encoder, in this order.
+batch4a:
+  gpu: 1
+  inputs: "${W}/qc/v3/batch4a_inputs_v1"
+  exclusions: "${W}/qc/v3/excluded_slides_v6.csv"
+  reserve_bytes: 1000000000000       # keep 1 TB free after the estimated batch
+  estimated_bytes: 150000000000     # caches and packed copies
+  pairs:
+    - {cohort: cptac_brca, encoder: ctranspath}
+    - {cohort: bcnb, encoder: conch_v15}
+    - {cohort: cptac_brca, encoder: conch_v15}
+    - {cohort: bcnb, encoder: virchow2}
+    - {cohort: cptac_brca, encoder: virchow2}
+
+# Batch 4b: the three encoders of batch 4a on HEROHE (508 slides after the focus check), in the same order.
+# Use `--batch batch4b` with src/aim1/features/run_batch4a.sh. HEROHE has one job directory for each
+# release folder (Training and Test), so each pair has two caches. The caches are about 34 GiB and
+# the packed copies as much again.
+batch4b:
+  gpu: [0, 1]                      # Trident spreads the slides over both GPUs
+  inputs: "${W}/qc/v3/batch4b_inputs_v1"
+  exclusions: "${W}/qc/v3/excluded_slides_v7.csv"
+  reserve_bytes: 1000000000000       # keep 1 TB free after the estimated batch
+  estimated_bytes: 100000000000
+  pairs:
+    - {cohort: herohe, encoder: ctranspath}
+    - {cohort: herohe, encoder: conch_v15}
+    - {cohort: herohe, encoder: virchow2}
+
+# The encoders that score the external cohorts (BCNB, CPTAC-BRCA and HEROHE).
+external_encoders: [ctranspath, conch_v15, virchow2]
+
+# EAGLE and CARE. Cloned next to Trident; not edited.
+# The commits below are pinned. EAGLE runs as released, with the
+# original CTransPath weights (STAMP, sha256 7c998680...) and not CHIEF_CTransPath.pth. CARE region weights
+# are read from the inner CARE model as get_region_attention does (src/aim1/care/region_weights.py).
+# The task heads are a linear head on the EAGLE slide embedding.
+eagle:
+  url: https://github.com/KatherLab/EAGLE
+  commit: 8d6af5aa6dafa4f643fdd24f2be4c2033d10d310
+  repo_dir: "${D}/repos/EAGLE"
+  head: linear
+# Released encoders and selection, applied independently to each slide.
+eagle_run:
+  environment: "${D}/envs/eagle"
+  preprocess_environment: "${D}/envs/stamp"
+  stamp_commit: 4fb4a31688e1196e0f866923c150fd4c34897326
+  ctranspath_weights: "${D}/cache/eagle/ctranspath.pth"
+  ctranspath_sha256: 7c998680060c8743551a412583fac689db43cec07053b72dfec6dcd810113539
+  preprocess_cores: 8
+  pilot_cohorts: [tcga_brca, camelyon16, camelyon17]
+  output: "${W}/eagle/v1"
+  gpu: 1
+  tiles: 25
+  embedding_dim: 1280
+  selection_unit: slide
+  cache_orientation: original  # coordinates are (x, y), without the released transpose.
+  mpp: 2.0
+  tile_size: 224
+  virchow_weights: "${HF_HOME}/hub/models--paige-ai--Virchow2/snapshots/3158645804b69e3f3bc4439d4116edddf0840a72/pytorch_model.bin"
+# src/aim1/train/external_scores.py: the label tables of the external cohorts, which the `training`
+# section does not list. A bag is a patient on CPTAC-BRCA and a slide on BCNB and HEROHE (design_choices.bag_unit).
+external_scores:
+  label_tables:
+    bcnb: {file: bcnb_labels.parquet, key: patient_id}
+    cptac_brca: {file: cptac_brca_labels.parquet, key: patient_id}
+    herohe: {file: herohe_labels.parquet, key: patient_id}   # patient_id is <release folder>_<case>, for example Training_105
+# The EAGLE task heads (src/aim1/train/eagle_heads.py). The trainer's `mean` head
+# on the EAGLE embedding of each bag, with the configuration that the A0 search selected for the same
+# task, fold, `encoder` and `aggregator` (the rule of the sparse arms). The
+# seeds: seeds.training_seeds.eagle. `arm`, `budget` and `regime` make the run key; `grid` fills the
+# grid column of the prediction store, because EAGLE is not on a Trident grid.
+eagle_heads:
+  features: "${W}/eagle/v1/output/features/2mpp/eagle"   # <cohort>.h5: one group for each slide
+  encoder: virchow2
+  aggregator: mean
+  arm: EAGLE
+  budget: c25
+  regime: primary
+  grid: eagle
+# src/aim1/train/eagle_final.py and src/aim1/qc/eagle_check.py: the output directory of the EAGLE run on each external
+# cohort (`aim1.eagle.launch --out`; the file of a cohort is <output>/output/features/2mpp/eagle/<cohort>.h5). The final
+# heads are trained for the tasks that these cohorts score (`analysis.external_tasks`). BCNB is not here: its JPEG slides
+# cannot go through STAMP.
+eagle_external:
+  output:
+    cptac_brca: "${W}/eagle/external_cptac_brca_v1"
+    herohe: "${W}/eagle/external_herohe_v1"
+  # Slides that EAGLE does not run: STAMP runs out of memory on them. The contrast of
+  # EAGLE with A0 of Virchow2 (analysis/external_eagle.py) uses the slides that both have.
+  skipped_slides:
+    herohe: [Training_105, Training_153, Training_188, Training_247]
+# src/aim1/analysis/external_primary.py: the external rows of Supplementary Table 13 give a non-inferiority verdict only for a pair
+# whose power (`power_pairs.tsv` of aim1.analysis.power, with the seed term) is at least `min_power`; the other pairs are estimates.
+external_primary:
+  min_power: 0.8
+care:
+  url: https://github.com/zdipath/CARE
+  commit: ce2441ef07686b5b74b4215fd05aa479b27315ca
+  repo_dir: "${D}/repos/CARE"
+  weights: Zipper-1/CARE   # Hugging Face cache
+  # The CARE slide embedding equals Trident's when no value differs by more than this.
+  embedding_max_abs_diff: 1.0e-5
+
+# Label rules (Supplementary Methods, "Task methods"). Used by src/aim1/labels.
+labels:
+  hrd_threshold: 42              # Telli et al. 2016 (E79); HRD score at or above this is "high"
+  mc3_allowed_filters: [PASS, wga, native_wga_mix, nonpreferredpair]
+  mc3_sensitivity_filters: [PASS]
+  mc3_silent_classes: [Silent, Intron, "3'UTR", "5'UTR", "3'Flank", "5'Flank", RNA, IGR, Splice_Region]
+  mc3_genes: {T6: TP53, T7: PIK3CA, T8: CDH1}
+  leukocyte_median_set: patients_with_slide   # patients with a diagnostic slide and a primary-tumor estimate; fixed before slide quality control
+  leukocyte_aliquot_rule: mean               # a patient with 2 or more primary-tumor aliquots gets their mean
+  nodal_field: ajcc_nodes_pathologic_pn   # N1-N3 vs N0; NX excluded
+
+# Splits, bags and budgets (Methods, "Data splits").
+design_choices:
+  cache_dtype: float32                 # the dtype of the feature caches
+  fold_map: shared                     # one map for all TCGA-BRCA tasks, balanced on ER status
+  inner_validation: {tcga_brca: "outer fold k uses fold (k+1) mod 5", camelyon: "outer group j uses group (j+1) mod 7"}
+  camelyon_folds: center_cohort_groups # seven groups, one group out at a time
+  bag_unit: {tcga_brca: patient, cptac_brca: patient, camelyon16: slide, camelyon17: slide, herohe: slide, bcnb: slide}
+  budget_rounding: ceil                # b = ceil(phi * N)
+  cptac_brca_slides: tumor_slides_of_labeled_patients   # the 122 labeled patients; all slides of a patient form one bag
+  bcnb_split: official                 # the split in $D/bcnb/dataset-splitting/
+  retrieval: {development: "query = inner-validation group; database = other training folds", results: "query = outer test fold; database = other folds"}
+  tile_label: center                   # a tile is inside an outline when its center is inside the polygon; on a class mask it takes the class at its center
+  ni_margin: 0.02                      # absolute, the same for every task (AUROC, macro AUROC, retrieval macro-F1)
+  ni_margin_sensitivity: 0.05          # the H1a count at the usual AUC margin for imaging devices
+  # The annotation classes of the tumor detector (BCSS gtruth_codes.tsv labels and
+  # TIGER WSIROIS PartOfGroup names). A class that is in neither list gives no label:
+  # BCSS outside_roi, exclude, undetermined, other, dcis and angioinvasion; TIGER in-situ
+  # tumor, roi, None and the "lymphocytes and plasma cells" cell boxes.
+  # BCNB "positive" polygons and the CAMELYON lesions are tumor. CAMELYON negative slides
+  # and the tissue outside exhaustive contours are non-tumor.
+  detector_classes:
+    tumor:
+      bcss: [tumor]
+      tiger: [invasive tumor]
+    non_tumor:
+      bcss: [stroma, lymphocytic_infiltrate, necrosis_or_debris, glandular_secretions, blood,
+             metaplasia_NOS, fat, plasma_cells, other_immune_infiltrate, mucoid_material,
+             normal_acinus_or_duct, lymphatics, nerve, skin_adnexa, blood_vessel]
+      tiger: [tumor-associated stroma, inflamed stroma, healthy glands, necrosis not in-situ, rest]
+  # Each detector fit's threshold gives this tile sensitivity on the out-of-fold
+  # predictions of its training slides (the slide-grouped cross-validation).
+  detector_sensitivity: 0.90
+  # For a multi-class task (T5), the median compartment share is over all labeled
+  # training patients; for a binary task, over the positive training slides.
+  compartment_share_multiclass: all_labeled_training_patients
+  # The BCNB splits that train a detector fit; only the test split is held out.
+  detector_bcnb_training_splits: [train, val]
+
+# Preserved-site cross-validation (Howard et al. 2021), GPL-3.0. It solves the
+# fold assignment with cvxpy and CPLEX (pip `cplex`, Community Edition).
+preserved_site_cv:
+  url: https://github.com/fmhoward/PreservedSiteCV
+  commit: 1eeff22f9f5222b046c845c9946abf7fa49c1b39
+  repo_dir: "${D}/repos/PreservedSiteCV"
+
+# The fold maps (src/aim1/splits/make_splits.py).
+splits:
+  tcga_folds: 5
+  tcga_balance_task: T2       # one map for all tasks, balanced on ER status
+  cplex_timelimit_s: 100      # PreservedSiteCV's default
+  # Seven center-cohort groups. Outer fold j is the j-th group; its inner validation is group (j + 1) mod 7.
+  camelyon_groups: [C16-0, C16-1, C17-0, C17-1, C17-2, C17-3, C17-4]
+
+# The seed rule is src/aim1/seeds.py. Every seed is
+# the first 8 bytes (big-endian) of SHA-256("purpose|cohort|bag|grid|arm|budget|draw|epoch|seed_index").
+seeds:
+  training_seeds: {a0: 5, tier1: 5, eagle: 5, other_sparse: 3}   # tier1: the primary endpoint (A1 at 10 %); other_sparse: the other budgets and arms
+  test_draws: 10              # for each random arm
+  bootstrap_seeds: 1
+
+# The trainer (src/aim1/train/).
+training:
+  # The trained tasks: the cohorts of their bags, the label column and its classes. The
+  # score column of class c is score_<c>; for a binary task, class 1 is the positive class.
+  tasks:
+    T1: {cohorts: [tcga_brca], classes: [0, 1]}
+    T2: {cohorts: [tcga_brca], classes: [0, 1]}
+    T3: {cohorts: [tcga_brca], classes: [0, 1]}
+    T4: {cohorts: [tcga_brca], classes: [0, 1]}
+    T5: {cohorts: [tcga_brca], classes: [LumA, LumB, Basal, HER2E]}
+    T6: {cohorts: [tcga_brca], classes: [0, 1]}
+    T7: {cohorts: [tcga_brca], classes: [0, 1]}
+    T8: {cohorts: [tcga_brca], classes: [0, 1]}
+    T9: {cohorts: [tcga_brca], classes: [0, 1]}
+    T10: {cohorts: [tcga_brca], classes: [0, 1]}
+    T11: {cohorts: [tcga_brca], classes: [0, 1]}
+    F1: {cohorts: [camelyon16, camelyon17], classes: [0, 1]}
+    F2: {cohorts: [camelyon16, camelyon17], classes: [0, 1]}
+  # The label table of each cohort (paths.outputs.labels) and its bag column.
+  label_tables:
+    tcga_brca: {file: tcga_labels.parquet, key: patient_id}
+    camelyon16: {file: camelyon_labels.parquet, key: slide_id}
+    camelyon17: {file: camelyon_labels.parquet, key: slide_id}
+  aggregators:
+    mean: {dropout: 0.25}                                # dropout on the bag mean, then a linear head
+    abmil: {hidden: 256, attention: 128, dropout: 0.25}  # gated ABMIL (Ilse et al. 2018)
+  # The hyperparameter grid. A0 tries each configuration at seed 0 for each task,
+  # encoder, aggregator and outer fold; the best inner-validation metric selects one
+  # (ties: the first). Sparse arms use the configuration that A0 selected for the same cell.
+  hparam_grid:
+    - {lr: 1.0e-4, weight_decay: 1.0e-4}
+    - {lr: 1.0e-4, weight_decay: 1.0e-2}
+    - {lr: 5.0e-4, weight_decay: 1.0e-4}
+    - {lr: 5.0e-4, weight_decay: 1.0e-2}
+  optimizer: adamw            # one bag for each step, float32
+  max_epochs: 100             # upper limit of epochs; see early_stopping
+  # Stop when the class-weighted inner-validation loss has not improved for `patience`
+  # epochs; keep the model of the epoch with the lowest loss.
+  early_stopping: {monitor: val_loss, patience: 10}
+  class_weights: balanced     # n / (classes * n_c) on the training bags of the split
+  # The final models for the external cohorts train on all of TCGA-BRCA, so they have no
+  # inner-validation group. Each stops at the median best epoch of the five development models of its
+  # cell, and takes the median of their inner-validation thresholds.
+  final_model: {epochs: median_best_epoch, threshold: median_threshold}
+  validation_draw: 0          # sparse arms: the stored draw of the inner-validation bags for early stopping and the threshold
+  save_models: [A0]           # the arms whose models are kept (the secondary regime needs them)
+  attention: {arm: A0, aggregator: abmil, seed: 0}   # the runs that save the attention of every tile
+  fits_per_gpu: 4             # fits that share one GPU
+
+# The analysis core (src/aim1/analysis/). It reads only the prediction store.
+# The margins are design_choices.ni_margin (0.02) and
+# ni_margin_sensitivity (0.05); the one-sided alpha is (1 - ci_level) / 2 = 0.025. The Holm adjustment
+# (aim1.analysis.primary) is a sensitivity analysis.
+analysis:
+  bootstrap_resamples: 2000    # Methods: the paired patient bootstrap; each resample keeps all draws and seeds of a patient
+  ci_level: 0.95               # two-sided percentile interval; non-inferior if the lower bound > -design_choices.ni_margin
+  single_draw_percentile: 10   # percentile of the single-draw deltas: M(seed s, draw d) - the A0 metric averaged over its seeds
+  # The flip rate: a sparse decision at seed s, draw d against the A0 decision of seed s, on the
+  # patients of delta (labelled). Binary: score_1 >= the A0 threshold of seed s; the sparse
+  # model's own threshold is a sensitivity analysis. Multi-class: the argmax class.
+  flip_pairs: same_seed_index
+  # b*: the smallest grid budget at which the arm is non-inferior, and non-inferior at every larger budget of the grid.
+  bstar_rule: ni_at_b_and_above
+  # The retrieval tasks use the bags, folds and labels of a trained task (main text, Table 1).
+  # A0: the mean of all tile embeddings of a bag; the label of the most cosine-similar bag of the
+  # database (top-1); the macro-F1 over the classes of the task, and the top-1 accuracy.
+  retrieval:
+    R1: {labels: T1}
+    R2: {labels: T5}
+  # The primary endpoint is A1 at 10 % of the tiles, primary regime. Seed check: seeds would be
+  # added for a task if the A0 seed-to-seed SD / sqrt(seeds) were more than max_ratio of the bootstrap SE of Delta.
+  primary: {arm: A1, fraction: 0.10, regime: primary}
+  seed_check: {seeds: 3, max_ratio: 0.5}
+  # The seed counts are in seeds.training_seeds, and the interval of Delta includes the seed variation. Each bootstrap
+  # resample of Delta adds a normal draw with variance var(metric of each seed) / seeds, summed over the two cells
+  # (aim1.analysis.delta). The interval is the percentile interval; p_ni uses the same resamples.
+  seed_variance_in_interval: true
+  # Hypothesis H1a (main text, Table 2): at least `required` of the tissue-wide tasks are non-inferior;
+  # a task without a result counts against it. Tissue-wide by the rule of detector.focal_share (main text, Table 1); F1 and F2 are focal.
+  h1a:
+    tissue_wide: [T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, R1, R2]
+    required: 7
+  # The lesion hit of each arm, from the bag index store (aim1.analysis.lesion_hits). `grid` is the grid of
+  # Supplementary Table 7 and Fig. 4a (the grid of the encoder of the focal tasks); `table_fraction` is its budget.
+  # l_edges: the lower edges of the right-open bins of L, the lesion tiles of a slide; the first bin holds the slides
+  # with no lesion tile on the grid. figure_fractions: the budgets of the floor lines of Fig. 4a.
+  lesion_hits:
+    cohorts: [camelyon16, camelyon17]
+    arms: [A1, A2, A3, A4, A5, A7]
+    grid: G128
+    table_fraction: 0.10
+    figure_fractions: [0.05, 0.10, 0.20]
+    l_edges: [0, 1, 2, 3, 5, 9, 17, 33, 65, 129, 257, 513, 1025]
+  # Paired contrasts of two arms (main text, "Selectors add little beyond finding tumor"; Supplementary Table 8) at e*_t at
+  # these count budgets, for each task and pooled over the tumor-intrinsic tasks (aim1.analysis.contrasts). EAGLE
+  # (eagle_heads) is compared with the exhaustive Virchow2 pipeline (A0 with its chosen aggregator) on every task.
+  contrasts:
+    pairs: [[A5, A1], [A5, A4], [A7, A4], [A6, A4], [A2, A1], [A3, A1]]
+    budgets: [c32, c128, c512]
+    pooled_tasks: [T2, T3, T4, T5, T6, T7, T8, T9]
+  # The task families of main text Table 1, for the flip analyses (aim1.analysis.flip_summary).
+  families: {T1: morphology, T2: receptor, T3: receptor, T4: receptor, T5: expression, T6: mutation, T7: mutation,
+             T8: mutation, T9: genomic, T10: immune, T11: staging, R1: retrieval, R2: retrieval, F1: focal, F2: focal}
+  # The distillation interaction (Supplementary Note 2; Supplementary Table 10; Supplementary Fig. 5):
+  # [M(student, phi) - M(student, A0)] - [M(teacher, phi) - M(teacher, A0)] for the arm in the primary regime at
+  # each fraction budget, each encoder with its chosen aggregator, averaged over the TCGA-BRCA tasks. The interval
+  # is the paired patient bootstrap with the seed variance of the four cells (aim1.analysis.distil).
+  distillation: {teacher: gigapath, student: gigapath-flash, arm: A1, regime: primary, table_fraction: 0.10}
+  # The fit T(phi) = T_fixed + phi * T_var of each pipeline on the sweep subset. If the relative
+  # residual at a measured budget is more than residual_limit, the linear model does not hold for the pipeline.
+  timing: {residual_limit: 0.10}
+  # The trained tasks that each external cohort scores (main text, Table 1). T9, T10 and the
+  # retrieval tasks have no external labels.
+  external_tasks:
+    bcnb: [T1, T2, T3, T4, T11]
+    cptac_brca: [T2, T3, T4, T5, T6, T7, T8]
+    herohe: [T4]
+
+# Detection of the CAMELYON lesions (aim1.analysis.detection) for Fig. 4 and
+# Supplementary Table 7. The task at its e*_t gives the grid (F1, Virchow2: G112), for Fig. 4a too. A positive
+# slide is A0-detected if A0 detects it at more than `a0_majority` of its seeds; a sparse decision at seed s
+# uses the A0 threshold of seed s. H1b uses `h1b_arm` at every fraction budget (budgets.fractions).
+# The budget of the table and the bins of L are those of analysis.lesion_hits.
+lesion_detection:
+  task: F1
+  arms: [A1, A4, A5, A7]
+  h1b_arm: A1
+  a0_majority: 0.5
+
+# Timing protocol (Supplementary Methods, "Timing protocol"): src/aim1/timing/run_timing.py.
+timing:
+  machine: this               # 2x RTX 6000 Ada, Xeon w9-3495X, local NVMe; run after all other GPU work
+  gpu: 1                      # GPU index; GPU 0 also drives the display
+  storage: local              # slides from $D; no network-storage timing
+  cold_cache: posix_fadvise   # os.posix_fadvise(fd, 0, 0, POSIX_FADV_DONTNEED) on each slide file
+  # Fixed execution settings; no training or cached feature reads.
+  pci_bus_id: "00000000:A3:00.0"
+  batch_size: 64
+  penmark_batch_size: 16     # WSI.segment_tissue default used by Trident's second pass
+  num_workers: 0             # sequential reads: stage times do not hide read work behind encoding
+  cpu_threads: 8
+  estimate_slides: 10
+  repeats: {A0: 1, sparse: 1}   # one run for each slide (medians over slides average out the noise)
+  precision: {uni_v2: bfloat16, ctranspath: float32, gigapath: float16, gigapath-flash: float16, conch_v15: float16, virchow2: float16}
+  # The eight rows of Supplementary Table 9. Counts are capped at the slide's N.
+  pipelines:
+    a0_gigapath: {arm: A0, encoder: gigapath, fraction: 1.0}
+    a1_gigapath_f10: {arm: A1, encoder: gigapath, fraction: 0.1}
+    a1_gigapath_c128: {arm: A1, encoder: gigapath, count: 128}
+    a4_gigapath_c128: {arm: A4, encoder: gigapath, count: 128}
+    a5_gigapath_c128: {arm: A5, encoder: gigapath, count: 128}
+    a7_gigapath_c128: {arm: A7, encoder: gigapath, count: 128}
+    a1_flash_f10: {arm: A1, encoder: gigapath-flash, fraction: 0.1}
+    eagle: {arm: EAGLE, encoder: virchow2, count: 25}
+  # `aim1.timing.pipelines sweep --pipeline <name>` runs one warm run for each slide
+  # of the sweep subset at each fraction of the entry. The 10 % points of A1 with Prov-GigaPath and GigaPath-Flash are the
+  # runs of a1_gigapath_f10 and a1_flash_f10, and the 100 % point of Prov-GigaPath is the run of a0_gigapath, so none is run again.
+  # The other encoders have their 100 % point as an A0 entry. The count budgets of the other sparse pipelines are the runs of their entries above.
+  sweep:
+    a1_gigapath: {arm: A1, encoder: gigapath, fractions: [0.01, 0.02, 0.05, 0.20, 0.50]}
+    a1_gigapath_flash: {arm: A1, encoder: gigapath-flash, fractions: [0.01, 0.02, 0.05, 0.20, 0.50]}
+    a0_gigapath_flash: {arm: A0, encoder: gigapath-flash, fractions: [1.0]}
+    a1_uni_v2: {arm: A1, encoder: uni_v2, fractions: [0.05, 0.20]}
+    a0_uni_v2: {arm: A0, encoder: uni_v2, fractions: [1.0]}
+    a1_virchow2: {arm: A1, encoder: virchow2, fractions: [0.05, 0.20]}
+    a0_virchow2: {arm: A0, encoder: virchow2, fractions: [1.0]}
+    a1_conch_v15: {arm: A1, encoder: conch_v15, fractions: [0.05, 0.20]}
+    a0_conch_v15: {arm: A0, encoder: conch_v15, fractions: [1.0]}
+    a1_ctranspath: {arm: A1, encoder: ctranspath, fractions: [0.05, 0.20]}
+    a0_ctranspath: {arm: A0, encoder: ctranspath, fractions: [1.0]}
+    a4_gigapath: {arm: A4, encoder: gigapath, fractions: [0.05, 0.10, 0.20]}
+    a5_gigapath: {arm: A5, encoder: gigapath, fractions: [0.05, 0.10, 0.20]}
+    a7_gigapath: {arm: A7, encoder: gigapath, fractions: [0.05, 0.10, 0.20]}
+  # src/aim1/timing/select_timing_set.py, from the slides that pass the focus check.
+  set:
+    tcga_per_quartile: 25          # TCGA-BRCA tissue-area quartiles (tile_stats tissue_mm2)
+    camelyon: 50                   # CAMELYON16 and CAMELYON17 together
+    sweep_tcga_per_quartile: 6     # the sweep subset, from the timing slides
+    sweep_camelyon: 6
+
+# Δ of a task scored on a sensitivity label (src/aim1/analysis/label_sensitivity.py). The models keep the
+# label that they were trained on. The scores of the patients that have both labels are read against the other one.
+# The existing predictions are re-scored; no model is refit. The columns are in the TCGA-BRCA label table.
+label_sensitivity:
+  table: tcga_labels.parquet   # in paths.outputs.labels
+  tasks:
+    T1: T1_tcga                # histological_type of the TCGA clinical file (primary: Thennavan re-review)
+    T4: T4_ihc_fish            # IHC with FISH rule (primary: Thennavan HER2.newly.derived)

@@ -1,0 +1,13 @@
+cohort,slide_id,path,reason,focus_score,status
+tcga_brca,TCGA-A7-A0CD-01Z-00-DX2.609CED8D-5947-4753-A75B-73A8343B47EC,tcga_brca/slides/TCGA-A7-A0CD-01Z-00-DX2.609CED8D-5947-4753-A75B-73A8343B47EC.svs,"only 11 of 40 acceptable tissue crops; visual review: keep (in focus; mostly fat, which the crop test counts as glass)",831,kept
+tcga_brca,TCGA-A7-A6VX-01Z-00-DX2.9EE94B59-6A2C-4507-AA4F-DC6402F2B74F,tcga_brca/slides/TCGA-A7-A6VX-01Z-00-DX2.9EE94B59-6A2C-4507-AA4F-DC6402F2B74F.svs,"only 13 of 40 acceptable tissue crops; visual review: keep (in focus; mostly fat, which the crop test counts as glass)",706,kept
+camelyon17,patient_051_node_3,camelyon/CAMELYON17/images/patient_051_node_3.tif,focus score 11.96 below threshold 30,11.96,excluded
+cptac_brca,03BR012-2d8514b6-c01a-4166-a0c1-bc7012_3,cptac_brca_svs/PKG - CPTAC-BRCA_v1/BRCA/03BR012-2d8514b6-c01a-4166-a0c1-bc7012_3.svs,duplicate file: same file (md5) as 03BR012-2d8514b6-c01a-4166-a0c1-bc7012,,excluded
+cptac_brca,05BR022-f490e21d-b697-49e7-b3bd-04934e_3,cptac_brca_svs/PKG - CPTAC-BRCA_v1/BRCA/05BR022-f490e21d-b697-49e7-b3bd-04934e_3.svs,duplicate file: same file (md5) as 05BR022-2014fb6b-fcf9-4ccc-8c8b-c90b83,,excluded
+cptac_brca,05BR029-afd16022-38d1-4e61-8519-80e355_3,cptac_brca_svs/PKG - CPTAC-BRCA_v1/BRCA/05BR029-afd16022-38d1-4e61-8519-80e355_3.svs,duplicate file: same file (md5) as 05BR029-d0ce3c06-9c4c-41bd-b583-9254b0,,excluded
+cptac_brca,15BR001-112eb583-f520-4e46-93c7-a87936_D1_D1_3,cptac_brca_svs/PKG - CPTAC-BRCA_v1/BRCA/15BR001-112eb583-f520-4e46-93c7-a87936_D1_D1_3.svs,duplicate file: same file (md5) as 15BR001-cacaf9e1-b031-4ff0-8ad3-161d5c,,excluded
+bcnb,124,bcnb/WSIs/124.jpg,focus score 22.54 below threshold 30,22.54,excluded
+bcnb,220,bcnb/WSIs/220.jpg,only 34 of 40 acceptable tissue crops; visual review: keep (in focus; pale myxoid stroma lowers the score),54.89,kept
+bcnb,618,bcnb/WSIs/618.jpg,only 0 of 40 acceptable tissue crops; no focus score; visual review: keep (in focus; very faint H&E stain fails the contrast test (crop Laplacian 42 to 66)),,kept
+bcnb,705,bcnb/WSIs/705.jpg,focus score 22.69 below threshold 30,22.69,excluded
+bcnb,803,bcnb/WSIs/803.jpg,only 22 of 40 acceptable tissue crops; visual review: keep (in focus; thin loose core),81.9,kept

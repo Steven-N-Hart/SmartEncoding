@@ -1,0 +1,60 @@
+cohort,slide_id,path,reason,focus_score,status
+tcga_brca,TCGA-A7-A0CD-01Z-00-DX2.609CED8D-5947-4753-A75B-73A8343B47EC,tcga_brca/slides/TCGA-A7-A0CD-01Z-00-DX2.609CED8D-5947-4753-A75B-73A8343B47EC.svs,"only 11 of 40 acceptable tissue crops; visual review: keep (in focus; mostly fat, which the crop test counts as glass)",831,kept
+tcga_brca,TCGA-A7-A6VX-01Z-00-DX2.9EE94B59-6A2C-4507-AA4F-DC6402F2B74F,tcga_brca/slides/TCGA-A7-A6VX-01Z-00-DX2.9EE94B59-6A2C-4507-AA4F-DC6402F2B74F.svs,"only 13 of 40 acceptable tissue crops; visual review: keep (in focus; mostly fat, which the crop test counts as glass)",706,kept
+tcga_brca,TCGA-OL-A66O-01Z-00-DX1.5F1E4C60-5CE8-41B4-A94D-4AA80D9253F9,tcga_brca/slides/TCGA-OL-A66O-01Z-00-DX1.5F1E4C60-5CE8-41B4-A94D-4AA80D9253F9.svs,focus score 58.53 below visual-review limit 60; visual review: keep (No blurring observed.),58.53,kept
+camelyon17,patient_051_node_3,camelyon/CAMELYON17/images/patient_051_node_3.tif,focus score 11.96 below threshold 30; visual review: exclude (Major blurring throughout the slide.),11.96,excluded
+cptac_brca,03BR012-2d8514b6-c01a-4166-a0c1-bc7012_3,cptac_brca_svs/PKG - CPTAC-BRCA_v1/BRCA/03BR012-2d8514b6-c01a-4166-a0c1-bc7012_3.svs,duplicate file: same file (md5) as 03BR012-2d8514b6-c01a-4166-a0c1-bc7012,,excluded
+cptac_brca,05BR022-f490e21d-b697-49e7-b3bd-04934e_3,cptac_brca_svs/PKG - CPTAC-BRCA_v1/BRCA/05BR022-f490e21d-b697-49e7-b3bd-04934e_3.svs,duplicate file: same file (md5) as 05BR022-2014fb6b-fcf9-4ccc-8c8b-c90b83,,excluded
+cptac_brca,05BR029-afd16022-38d1-4e61-8519-80e355_3,cptac_brca_svs/PKG - CPTAC-BRCA_v1/BRCA/05BR029-afd16022-38d1-4e61-8519-80e355_3.svs,duplicate file: same file (md5) as 05BR029-d0ce3c06-9c4c-41bd-b583-9254b0,,excluded
+cptac_brca,15BR001-112eb583-f520-4e46-93c7-a87936_D1_D1_3,cptac_brca_svs/PKG - CPTAC-BRCA_v1/BRCA/15BR001-112eb583-f520-4e46-93c7-a87936_D1_D1_3.svs,duplicate file: same file (md5) as 15BR001-cacaf9e1-b031-4ff0-8ad3-161d5c,,excluded
+bcnb,1,bcnb/WSIs/1.jpg,focus score 48.73 below visual-review limit 60; visual review: keep (Slight blurring and a slightly dark appearance; acceptable to keep.),48.73,kept
+bcnb,10,bcnb/WSIs/10.jpg,"focus score 55.58 below visual-review limit 60; visual review: keep (In focus, with some dust spots.)",55.58,kept
+bcnb,14,bcnb/WSIs/14.jpg,focus score 42.3 below visual-review limit 60; visual review: keep (Slightly blurry.),42.3,kept
+bcnb,80,bcnb/WSIs/80.jpg,focus score 57.48 below visual-review limit 60; visual review: keep (Slightly blurry.),57.48,kept
+bcnb,97,bcnb/WSIs/97.jpg,focus score 56.85 below visual-review limit 60; visual review: keep (Mostly sharp.),56.85,kept
+bcnb,124,bcnb/WSIs/124.jpg,focus score 22.54 below threshold 30; visual review: exclude (Blurred throughout the slide. Minor folding artifacts and slight blurriness.),22.54,excluded
+bcnb,141,bcnb/WSIs/141.jpg,"focus score 58.96 below visual-review limit 60; visual review: keep (No blurriness; small, dispersed dust particles that are not dark.)",58.96,kept
+bcnb,164,bcnb/WSIs/164.jpg,focus score 54.5 below visual-review limit 60; visual review: keep (Minor dust artifacts and slight blurriness.),54.5,kept
+bcnb,171,bcnb/WSIs/171.jpg,"focus score 48.55 below visual-review limit 60; visual review: keep (Slightly blurry, with small, dispersed dust particles.)",48.55,kept
+bcnb,172,bcnb/WSIs/172.jpg,focus score 59.27 below visual-review limit 60; visual review: keep (Tiling mismatch artifact.),59.27,kept
+bcnb,181,bcnb/WSIs/181.jpg,focus score 53.48 below visual-review limit 60; visual review: keep (Minor blurriness and tiling mismatch; very few dust specks.),53.48,kept
+bcnb,185,bcnb/WSIs/185.jpg,focus score 58.2 below visual-review limit 60; visual review: keep (Slight blurriness and tiling mismatch.),58.2,kept
+bcnb,196,bcnb/WSIs/196.jpg,"focus score 56.03 below visual-review limit 60; visual review: keep (Minor tissue folding, tiling mismatch and slight blurriness.)",56.03,kept
+bcnb,204,bcnb/WSIs/204.jpg,focus score 59.39 below visual-review limit 60; visual review: keep (Slight blurring and tiling mismatch.),59.39,kept
+bcnb,219,bcnb/WSIs/219.jpg,focus score 58.69 below visual-review limit 60; visual review: keep (Minor tissue shearing and tissue folding; slight blurriness.),58.69,kept
+bcnb,220,bcnb/WSIs/220.jpg,focus score 54.89 below visual-review limit 60; only 34 of 40 acceptable tissue crops; visual review: keep (in focus; pale myxoid stroma lowers the score),54.89,kept
+bcnb,225,bcnb/WSIs/225.jpg,focus score 55.57 below visual-review limit 60; visual review: keep (Slight blurriness and one dark spot.),55.57,kept
+bcnb,228,bcnb/WSIs/228.jpg,focus score 42.72 below visual-review limit 60; visual review: keep (Slight blurriness.),42.72,kept
+bcnb,229,bcnb/WSIs/229.jpg,focus score 53.47 below visual-review limit 60; visual review: keep (Slight blurriness.),53.47,kept
+bcnb,242,bcnb/WSIs/242.jpg,focus score 59.52 below visual-review limit 60; visual review: keep (Slight blurriness.),59.52,kept
+bcnb,252,bcnb/WSIs/252.jpg,focus score 55.97 below visual-review limit 60; visual review: keep (Minor tissue shearing and slight blurring.),55.97,kept
+bcnb,255,bcnb/WSIs/255.jpg,focus score 52.08 below visual-review limit 60; visual review: keep (Unusual coloration and staining. Tiling mismatch.),52.08,kept
+bcnb,269,bcnb/WSIs/269.jpg,focus score 54.52 below visual-review limit 60; visual review: keep (Minor tissue folding and slight blurring.),54.52,kept
+bcnb,403,bcnb/WSIs/403.jpg,focus score 42 below visual-review limit 60; visual review: keep (Moderate blurriness. Tiling mismatch.),42,kept
+bcnb,440,bcnb/WSIs/440.jpg,"focus score 50.56 below visual-review limit 60; visual review: keep (Tiling mismatch, moderate to high tissue shearing, and small, dispersed dust particles.)",50.56,kept
+bcnb,449,bcnb/WSIs/449.jpg,focus score 56.3 below visual-review limit 60; visual review: keep (Slight blurriness.),56.3,kept
+bcnb,452,bcnb/WSIs/452.jpg,focus score 58.56 below visual-review limit 60; visual review: keep (Tiling mismatch and minor blurriness.),58.56,kept
+bcnb,453,bcnb/WSIs/453.jpg,focus score 47.84 below visual-review limit 60; visual review: keep (Unusual coloration and slight blurriness.),47.84,kept
+bcnb,459,bcnb/WSIs/459.jpg,focus score 51.47 below visual-review limit 60; visual review: keep (Unusual coloration and slight blurriness.),51.47,kept
+bcnb,462,bcnb/WSIs/462.jpg,focus score 43.85 below visual-review limit 60; visual review: keep (Unusual coloration and slight blurriness.),43.85,kept
+bcnb,463,bcnb/WSIs/463.jpg,"focus score 52.8 below visual-review limit 60; visual review: keep (Tiling mismatch, tissue shearing, slight blurriness and unusual coloration.)",52.8,kept
+bcnb,467,bcnb/WSIs/467.jpg,focus score 59.41 below visual-review limit 60; visual review: keep (Slight blurring and tiling mismatch.),59.41,kept
+bcnb,476,bcnb/WSIs/476.jpg,focus score 59.09 below visual-review limit 60; visual review: keep (Discoloration artifact in the top 20% of the biopsy; tiling mismatch and slight blurriness.),59.09,kept
+bcnb,483,bcnb/WSIs/483.jpg,focus score 49.68 below visual-review limit 60; visual review: keep (Tiling mismatch and slight blurriness.),49.68,kept
+bcnb,567,bcnb/WSIs/567.jpg,focus score 30.23 below visual-review limit 60; visual review: keep (Moderate blurriness.),30.23,kept
+bcnb,618,bcnb/WSIs/618.jpg,only 0 of 40 acceptable tissue crops; no focus score; visual review: keep (in focus; very faint H&E stain fails the contrast test (crop Laplacian 42 to 66)),,kept
+bcnb,682,bcnb/WSIs/682.jpg,focus score 49.71 below visual-review limit 60; visual review: keep (Moderate blurriness and unusual coloration.),49.71,kept
+bcnb,697,bcnb/WSIs/697.jpg,"focus score 53.95 below visual-review limit 60; visual review: keep (Shading and scanning artifacts, minor blurriness and unusual coloration.)",53.95,kept
+bcnb,705,bcnb/WSIs/705.jpg,focus score 22.69 below threshold 30; visual review: exclude (Blurred throughout the slide.),22.69,excluded
+bcnb,788,bcnb/WSIs/788.jpg,"focus score 53.72 below visual-review limit 60; visual review: keep (Scanning artifacts, tiling mismatch, air bubbles and moderate blurriness.)",53.72,kept
+bcnb,803,bcnb/WSIs/803.jpg,only 22 of 40 acceptable tissue crops; visual review: keep (in focus; thin loose core),81.9,kept
+bcnb,806,bcnb/WSIs/806.jpg,"focus score 43.56 below visual-review limit 60; visual review: keep (Minor to moderate tissue shearing, slight blurring and small, dispersed dust particles.)",43.56,kept
+bcnb,812,bcnb/WSIs/812.jpg,"focus score 36.93 below visual-review limit 60; visual review: keep (Dust particles dispersed throughout the slide, a scanning artifact and slight blurriness.)",36.93,kept
+bcnb,843,bcnb/WSIs/843.jpg,focus score 46.49 below visual-review limit 60; visual review: exclude (Not examined: slide is too large to open in QuPath.),46.49,excluded
+bcnb,990,bcnb/WSIs/990.jpg,focus score 44.66 below visual-review limit 60; visual review: keep (Dust particles and slight blurriness.),44.66,kept
+cptac_brca,01BR024-37f75ca4-0b11-4781-8f9d-7453dd,cptac_brca_svs/PKG - CPTAC-BRCA_v1/BRCA/01BR024-37f75ca4-0b11-4781-8f9d-7453dd.svs,Empty final tissue mask and empty HEST mask; thumbnail review: almost blank glass with faint rims of tissue; exclude.,,excluded
+cptac_brca,01BR040-75caa191-2bf6-4cd7-9eff-03ad98,cptac_brca_svs/PKG - CPTAC-BRCA_v1/BRCA/01BR040-75caa191-2bf6-4cd7-9eff-03ad98.svs,Empty final tissue mask and empty HEST mask; thumbnail review: almost blank glass with faint rims of tissue; exclude.,,excluded
+cptac_brca,05BR043-fa94c9c9-e483-473b-a8cc-af5a28,cptac_brca_svs/PKG - CPTAC-BRCA_v1/BRCA/05BR043-fa94c9c9-e483-473b-a8cc-af5a28.svs,Empty final tissue mask and empty HEST mask; thumbnail review: almost blank glass with faint rims of tissue; exclude.,,excluded
+cptac_brca,11BR023-940d78ca-1ccb-47e3-9a5e-6f0ae3,cptac_brca_svs/PKG - CPTAC-BRCA_v1/BRCA/11BR023-940d78ca-1ccb-47e3-9a5e-6f0ae3.svs,only 35 of 40 acceptable tissue crops; visual review: exclude (Poor staining and insufficient tissue.),181.3,excluded
+herohe,Training_146,herohe/Training/146.mrxs,"only 0 of 40 acceptable tissue crops; no focus score; visual review: exclude (Empty tissue mask, no coordinates. Overview: one thin pink streak.)",,excluded
+herohe,Training_159,herohe/Training/159.mrxs,"only 0 of 40 acceptable tissue crops; no focus score; visual review: exclude (Empty tissue mask, no coordinates. Overview: about five small tissue fragments that segmentation missed.)",,excluded

@@ -1,0 +1,41 @@
+[project]
+name = "smartencoding-aim1"
+version = "1.0.0"
+description = "Sparse versus exhaustive tile encoding of whole-slide images in breast cancer pathology"
+license = "GPL-3.0-only"
+requires-python = "==3.11.*"
+dependencies = [
+    "trident",
+    "torch",
+    "torchvision",
+    "numpy",
+    "pandas",
+    "pyarrow",
+    "pyyaml",
+    "openpyxl",
+    "openslide-python",
+    "openslide-bin",
+    "pillow",
+    # Trident loads the CTransPath-CHIEF encoder through timm_ctp.
+    "timm-ctp",
+    # PreservedSiteCV solves its fold assignment with cvxpy and CPLEX (Community Edition).
+    "cvxpy",
+    "cplex",
+    # The k-means of arm A3.
+    "scikit-learn>=1.9.1",
+]
+
+# Trident v0.3.2. README.md says how to point the environment at a clone of this commit,
+# which src/aim1/tiling/run_trident.py needs (configs/aim1.yaml, trident.repo_dir).
+[tool.uv.sources]
+trident = { git = "https://github.com/mahmoodlab/TRIDENT", rev = "f3eb7f301ce34f875306b545e6cfefc5d3335a5c" }
+torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv]
+package = false
